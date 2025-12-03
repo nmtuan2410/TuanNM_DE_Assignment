@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: stg_users
+    description: "Staging users table with cleaned data types"
+    columns:
+      - name: user_id
+        description: "Primary key of user"
+        tests:
+          - not_null
+          - unique
+      - name: kyc_level
+        tests:
+          - not_null
+      - name: created_at
+        tests:
+          - not_null
+
+  - name: stg_rates
+    description: "Hourly market price data for each token"
+    columns:
+      - name: open_time
+        description: "Price timestamp"
+        tests:
+          - not_null
+      - name: close_time
+        tests:
+          - not_null
+      - name: open_price
+        tests:
+          - not_null
+      - name: close_price
+        tests:
+          - not_null
+    tests:
+      # Check for duplicate hourly rates → do not allow duplicates based on timestamp
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - open_time
+
+  - name: stg_transactions
+    description: "Filtered valid transactions only"
+    columns:
+      - name: tx_id
+        description: "Primary key of transaction"
+        tests:
+          - not_null
+          - unique
+      - name: user_id
+        description: "Foreign key to stg_users"
+        tests:
+          - not_null
+      - name: source_currency
+        tests:
+          - not_null
+      - name: source_amount
+        tests:
+          - not_null
+      - name: created_at
+        tests:
+          - not_null
+
+    tests:
+      # Check that transactions have positive amounts
+      - dbt_utils.expression_is_true:
+          expression: "source_amount > 0"

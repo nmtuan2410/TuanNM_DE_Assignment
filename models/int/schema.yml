@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: int_transactions_enriched
+    description: "Transactions enriched with USD rate from stg_rates"
+    columns:
+      - name: tx_id
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        tests:
+          - not_null
+      - name: destination_amount
+        tests:
+          - not_null
+      - name: value_usd
+        description: "USD valuation from FX conversion"
+        tests:
+          - not_null
+
+  - name: int_transactions_with_kyc
+    description: "Transactions enriched with KYC history snapshot"
+    columns:
+      - name: tx_id
+        tests:
+          - not_null
+          - unique
+      - name: kyc_at_transaction
+        description: "KYC level valid at the time of transaction"
+        tests:
+          - accepted_values:
+              values: [0, 1, 2, 3]
+              quote: true
+
+  - name: int_users_kyc_history
+    description: "SCD Type 2 KYC history for users"
+    tests:
+      # Ensure only 1 current row per user
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - user_id
+          where: "is_current = 1"
+    columns:
+      - name: user_id
+        tests:
+          - not_null
+      - name: kyc_level
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1, 2, 3]
+              quote: true
+      - name: effective_from
+        tests:
+          - not_null
+      - name: is_current
+        tests:
+          - accepted_values:
+              values: [0, 1]
+

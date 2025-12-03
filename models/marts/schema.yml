@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: fact_transactions
+    tests:
+      - not_null:
+          column_name: tx_id
+      - relationships:
+          column_name: user_id
+          to: ref('dim_users')
+          field: user_id
+
+  - name: dim_users
+    tests:
+      - unique:
+          column_name: user_id
+      - not_null:
+          column_name: user_id
+
+  - name: dim_user_kyc_history
+    tests:
+      - not_null:
+          column_name: kyc_level
+
+  - name: dim_currency
+    tests:
+      - unique:
+          column_name: currency
+      - not_null:
+          column_name: currency
